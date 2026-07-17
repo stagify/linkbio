@@ -147,39 +147,6 @@ export const config: BioConfig = {
       href: 'https://example.com/vendas',
     },
 
-    // 3+ — links secundarios
-    {
-      id: 'news',
-      variant: 'link',
-      title: 'Newsletter semanal',
-      subtitle: 'Bastidores + estudos de caso',
-      action: { label: 'Assinar', href: 'https://example.com/news', icon: '&#9993;' },
-      href: 'https://example.com/news',
-      background: { gradient: 'linear-gradient(120deg,#0d0d10,#17171b)' },
-    },
-    {
-      id: 'whatsapp',
-      variant: 'link',
-      title: 'Fale com a gente',
-      subtitle: 'Orçamentos e parcerias',
-      action: { label: 'WhatsApp', href: 'https://wa.me/000000000', icon: '&#128172;' },
-      href: 'https://wa.me/000000000',
-      background: { gradient: 'linear-gradient(120deg,#0d0d10,#17171b)' },
-      accent: '#25d366',
-    },
-    {
-      id: 'perfil',
-      variant: 'profile',
-      align: 'center',
-      logo: avatar,
-      title: 'Avante',
-      subtitle: '@avante.plataforma',
-      background: { gradient: 'linear-gradient(160deg,#1a1a1f,#08080a)' },
-      actions: [
-        { label: 'Instagram', href: 'https://instagram.com', style: 'outline' },
-        { label: 'Portfólio', href: 'https://example.com/work', style: 'outline' },
-        { label: 'Site oficial', href: 'https://example.com', style: 'solid' },
-      ],
-    },
+    // Para ter a faixa fina + seta, basta adicionar uma 4a section aqui.
   ],
 };

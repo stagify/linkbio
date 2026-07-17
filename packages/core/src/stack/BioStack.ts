@@ -63,6 +63,9 @@ class BioStack implements BioStackInstance {
     this.root = root;
     this.cards = config.cards;
     this.opts = resolveOptions(config.options);
+    // A faixa fina (peek) + a seta so' existem se houver uma 4a+ section.
+    // Com exatamente (deckCount+1) cards, os 3 preenchem a tela inteira.
+    if (this.cards.length <= this.opts.deckCount + 1) this.opts.peek = 0;
     this.maxPos = Math.max(0, this.cards.length - 1 - this.opts.deckCount);
     this.spring = new Spring(0, this.opts.stiffness, this.opts.damping);
     this.reduceMotion =
