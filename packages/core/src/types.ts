@@ -87,8 +87,10 @@ export interface BioTheme {
 
 /** Ajustes finos do comportamento do stack. */
 export interface StackOptions {
-  /** Quantas bandas inteiras cabem na tela. default 3 */
-  visibleCards?: number;
+  /** Fracao da area util ocupada pelo card grande (vertical) do topo. default .56 */
+  featuredRatio?: number;
+  /** Quantas faixas horizontais ficam embaixo do card grande. default 2 */
+  deckCount?: number;
   /** Altura (px) da faixa fina de "tem mais" que espia embaixo. default 46 */
   peek?: number;
   /** Sensibilidade do scroll/wheel. default 1 */

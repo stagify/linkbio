@@ -15,6 +15,7 @@ import {
   layoutFor,
   roleForDelta,
   resolveOptions,
+  deckHeight,
   type ResolvedOptions,
   type Stage,
 } from './layout';
@@ -62,7 +63,7 @@ class BioStack implements BioStackInstance {
     this.root = root;
     this.cards = config.cards;
     this.opts = resolveOptions(config.options);
-    this.maxPos = Math.max(0, this.cards.length - this.opts.visibleCards);
+    this.maxPos = Math.max(0, this.cards.length - 1 - this.opts.deckCount);
     this.spring = new Spring(0, this.opts.stiffness, this.opts.damping);
     this.reduceMotion =
       typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -211,7 +212,7 @@ class BioStack implements BioStackInstance {
       }
     }
     if (!this.didDrag) return;
-    const h = this.stageSize.h / this.opts.visibleCards || 260;
+    const h = deckHeight(this.stageSize, this.opts) || 200;
     const dy = e.clientY - this.lastMoveY;
     this.pos = clamp(this.pos - dy / h, 0, this.maxPos);
     this.spring.setTarget(this.pos);
@@ -254,11 +255,14 @@ class BioStack implements BioStackInstance {
     const idx = Number(cardEl.dataset.index);
     const delta = idx - this.spring.value;
     e.preventDefault();
-    // clicou na faixa fina que espia embaixo -> rola pra ela
-    if (delta >= this.opts.visibleCards - 0.5) {
-      this.next();
+    if (Math.abs(delta) < 0.5) {
+      this.openCard(this.cards[idx]); // card grande -> abre o link
+    } else if (delta >= this.opts.deckCount + 0.5) {
+      this.next(); // faixa fina que espia embaixo -> rola
+    } else if (idx <= this.maxPos) {
+      this.goTo(idx); // faixa horizontal -> promove pro tamanho grande
     } else {
-      this.openCard(this.cards[idx]);
+      this.openCard(this.cards[idx]); // ja' visivel no fim -> abre o link
     }
   };
 

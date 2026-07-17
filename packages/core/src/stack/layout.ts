@@ -1,17 +1,27 @@
 /**
- * Matematica de layout do stack — modelo de BANDAS full-bleed.
+ * Matematica de layout do stack — full-bleed, sem margens nem gaps.
  *
- * Cada banda ocupa 100% da largura. A tela e' dividida em N bandas inteiras
- * (visibleCards) + uma faixa fina (peek) embaixo, onde a proxima banda espia
- * para indicar que da' pra rolar.
+ * Layout da tela inicial (como pedido):
+ *   ┌───────────────┐
+ *   │               │
+ *   │   CARD 1      │  <- GRANDE / vertical (retrato) no topo
+ *   │   (featured)  │
+ *   ├───────────────┤
+ *   │   CARD 2      │  <- horizontal (paisagem), full width
+ *   ├───────────────┤
+ *   │   CARD 3      │  <- horizontal (paisagem), full width
+ *   ├───────────────┤
+ *   │      ⌄        │  <- faixa fina (peek) com a seta
+ *   └───────────────┘
  *
- * delta = indiceDaBanda - posicaoAtual (posicao e' continua).
- *   delta 0..N-1  -> bandas visiveis inteiras (topo -> base)
- *   delta = N     -> espia so' `peek`px embaixo (a faixa fina com a seta)
- *   delta < 0     -> saindo pelo topo (some empurrada)
+ * delta = indiceDoCard - posicaoAtual (posicao e' continua).
+ *   delta 0            -> featured (grande, topo)
+ *   delta 1..deckCount -> deck (faixas horizontais embaixo)
+ *   delta deckCount+1  -> peek (faixa fina que espia com a seta)
+ *   delta -1           -> saindo por cima (encolhe pra horizontal e some)
  *
- * A posicao e' um float; rolar move todas as bandas juntas — uma empurra a
- * outra. Como as alturas sao iguais e so' transladamos, o efeito e' continuo.
+ * Rolar/clicar move a posicao; as bandas interpolam entre as ancoras inteiras,
+ * entao uma empurra a outra e o de baixo cresce pro tamanho grande — continuo.
  */
 
 import type { StackOptions } from '../types';
@@ -31,12 +41,13 @@ export interface Stage {
   h: number;
 }
 
-export type CardRole = 'active' | 'peek' | 'exiting' | 'hidden';
+export type CardRole = 'featured' | 'deck' | 'peek' | 'exiting' | 'hidden';
 
 export interface ResolvedOptions extends Required<StackOptions> {}
 
 export const DEFAULT_OPTIONS: ResolvedOptions = {
-  visibleCards: 3,
+  featuredRatio: 0.56,
+  deckCount: 2,
   peek: 46,
   scrollSensitivity: 1,
   stiffness: 190,
@@ -50,35 +61,85 @@ export function resolveOptions(opts: StackOptions = {}): ResolvedOptions {
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
-/** Altura de uma banda inteira. */
-export function bandHeight(stage: Stage, o: ResolvedOptions): number {
-  return (stage.h - o.peek) / o.visibleCards;
+interface Geometry {
+  W: number;
+  featuredH: number;
+  deckH: number;
+  Hp: number; // altura util (sem a faixa fina)
+  peek: number;
 }
 
-/** Papel da banda a partir do delta arredondado (para z-index/estilo). */
+function geometry(stage: Stage, o: ResolvedOptions): Geometry {
+  const Hp = stage.h - o.peek;
+  const featuredH = Hp * o.featuredRatio;
+  const deckH = (Hp - featuredH) / o.deckCount;
+  return { W: stage.w, featuredH, deckH, Hp, peek: o.peek };
+}
+
+/** Altura de uma faixa do deck (usada pro calculo de arrasto). */
+export function deckHeight(stage: Stage, o: ResolvedOptions): number {
+  return geometry(stage, o).deckH;
+}
+
+/** Papel do card a partir do delta arredondado (para z-index/estilo). */
 export function roleForDelta(delta: number, o: ResolvedOptions): CardRole {
   const n = Math.round(delta);
+  if (n === 0) return 'featured';
+  if (n >= 1 && n <= o.deckCount) return 'deck';
+  if (n === o.deckCount + 1) return 'peek';
   if (n < 0) return 'exiting';
-  if (n < o.visibleCards) return 'active';
-  if (n === o.visibleCards) return 'peek';
   return 'hidden';
 }
 
-/** Retangulo alvo (continuo) de uma banda para um dado delta. */
-export function layoutFor(delta: number, stage: Stage, o: ResolvedOptions): Rect {
-  const h = bandHeight(stage, o);
-  const y = delta * h;
+/** Retangulo-ancora para um delta INTEIRO. */
+function anchor(n: number, g: Geometry, o: ResolvedOptions): Rect {
+  const base = { x: 0, w: g.W, opacity: 1, scale: 1 };
 
-  // saindo pelo topo: some e encolhe de leve (sensacao de "empurrada pra tras")
-  let opacity = 1;
-  let scale = 1;
-  if (delta < 0) {
-    opacity = clamp(1 + delta * 0.9, 0, 1); // delta -1 -> ~0.1
-    scale = 1 + delta * 0.05; // encolhe sutilmente
+  // FEATURED (grande, topo)
+  if (n === 0) {
+    return { ...base, y: 0, h: g.featuredH, z: 100 };
   }
+  // DECK (faixas horizontais)
+  if (n >= 1 && n <= o.deckCount) {
+    return { ...base, y: g.featuredH + (n - 1) * g.deckH, h: g.deckH, z: 90 - n };
+  }
+  // PEEK (faixa fina espiando embaixo)
+  if (n === o.deckCount + 1) {
+    return { ...base, y: g.Hp, h: g.deckH, z: 80 };
+  }
+  // abaixo do peek: escondido embaixo
+  if (n > o.deckCount + 1) {
+    const k = n - (o.deckCount + 1);
+    return { ...base, y: g.Hp + k * g.peek, h: g.deckH, opacity: 0, z: 70 };
+  }
+  // EXITING (saiu por cima: encolheu pra horizontal e sumiu)
+  if (n === -1) {
+    return { x: 0, w: g.W, y: -g.featuredH * 0.5, h: g.deckH, opacity: 0, z: 40, scale: 0.97 };
+  }
+  return { x: 0, w: g.W, y: -g.featuredH, h: g.deckH, opacity: 0, z: 30, scale: 0.94 };
+}
 
-  // bandas mais ao topo ficam por cima (exiting cobre ao sair)
-  const z = Math.round(100 - delta * 2);
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
 
-  return { x: 0, y, w: stage.w, h, opacity, z, scale };
+function lerpRect(a: Rect, b: Rect, t: number): Rect {
+  return {
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    w: lerp(a.w, b.w, t),
+    h: lerp(a.h, b.h, t),
+    opacity: lerp(a.opacity, b.opacity, t),
+    z: Math.round(lerp(a.z, b.z, t)),
+    scale: lerp(a.scale, b.scale, t),
+  };
+}
+
+/** Retangulo alvo para um delta continuo, interpolando entre as ancoras. */
+export function layoutFor(delta: number, stage: Stage, o: ResolvedOptions): Rect {
+  const g = geometry(stage, o);
+  const lo = Math.floor(delta);
+  const hi = Math.ceil(delta);
+  if (lo === hi) return anchor(lo, g, o);
+  return lerpRect(anchor(lo, g, o), anchor(hi, g, o), delta - lo);
 }

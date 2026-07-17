@@ -159,6 +159,10 @@
 .bio-card__title strong {
   font-weight: 800;
 }
+.bio-card__title em {
+  font-style: normal;
+  color: var(--card-accent);
+}
 
 .bio-card__subtitle {
   font-size: clamp(13px, 3.4cqw, 18px);
@@ -298,13 +302,22 @@
    CONTAINER QUERIES — adapta o conteudo ao tamanho da banda.
    ============================================================ */
 
-/* banda baixa: aperta a tipografia e esconde corpo longo */
-@container (max-height: 200px) {
+/* faixa horizontal (deck): sem corpo nem CTA — foco no titulo.
+   O CTA so' aparece quando o card cresce pro tamanho grande (featured). */
+@container (max-height: 240px) {
   .bio-card__body {
     display: none;
   }
+  .bio-card[data-variant='editorial'] .bio-btn,
+  .bio-card[data-variant='post'] .bio-btn,
+  .bio-card[data-variant='cover'] .bio-btn {
+    display: none;
+  }
   .bio-card__inner {
-    gap: 10px;
+    gap: 8px;
+  }
+  .bio-card__title {
+    font-size: clamp(19px, 6cqw, 30px);
   }
 }
 
