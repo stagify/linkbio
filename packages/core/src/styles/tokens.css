@@ -1,0 +1,14 @@
+/* Design tokens do @linkbio/core. Sobrescreva no tema do site (BioTheme). */
+:root {
+  --bio-bg: #08080a;
+  --bio-fg: #f4f4f2;
+  --bio-muted: color-mix(in srgb, var(--bio-fg) 55%, transparent);
+  --bio-accent: #dcff3c;
+  --bio-divider: color-mix(in srgb, var(--bio-fg) 12%, transparent);
+
+  --bio-font-heading: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bio-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --card-accent: var(--bio-accent);
+  --card-fg: var(--bio-fg);
+}

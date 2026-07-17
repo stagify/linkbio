@@ -1,0 +1,21 @@
+{
+  "name": "linkbio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Monorepo de bio-links estaticos, modulares e componentizados. Core reutilizavel + um site por cliente.",
+  "scripts": {
+    "dev": "pnpm --filter exemplo dev",
+    "build": "pnpm -r --filter './sites/*' build",
+    "preview": "pnpm --filter exemplo preview",
+    "typecheck": "pnpm -r typecheck",
+    "new:site": "node scripts/new-site.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

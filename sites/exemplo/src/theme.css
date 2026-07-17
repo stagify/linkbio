@@ -1,0 +1,21 @@
+/* Reset minimo + tela cheia. O tema visual (cores) vem via BioTheme no content.ts. */
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  height: 100%;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* usa a altura real do viewport no mobile (barra de endereco) */
+  height: 100dvh;
+  overscroll-behavior: none;
+  background: #0b0b0f;
+}
+#app {
+  height: 100dvh;
+}

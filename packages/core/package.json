@@ -1,0 +1,17 @@
+{
+  "name": "@linkbio/core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Engine de bio-links: stack de cards com fisica de mola, variantes de card e design tokens. Framework-free.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles/index.css",
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "animejs": "^4.0.0"
+  }
+}
